@@ -4,7 +4,7 @@ variable "project_name" {
   default     = "hello-api"
 
   validation {
-    condition     = trim(var.project_name) != ""
+    condition     = trimspace(var.project_name) != ""
     error_message = "project_name must not be empty."
   }
 }
@@ -21,7 +21,7 @@ variable "workload_name" {
   default     = "api-gateway-lambda-workload"
 
   validation {
-    condition     = trim(var.workload_name) != ""
+    condition     = trimspace(var.workload_name) != ""
     error_message = "workload_name must not be empty."
   }
 }
