@@ -1,5 +1,11 @@
 # OpenTofu AWS API Gateway + Python Lambda
 
+## About this project
+
+I was learning opentofu, watched this youtube video to gain a better appreciation of what AI wrote.
+
+- [Master OpenTofu: Hands-On Infrastructure as Code Automation in 4 Hours](https://youtu.be/BZ2TLtf3yFg?si=DERTbwJeLoxmHmi0)
+
 This project provisions:
 
 - A Python Lambda function (`GET /hello` handler)
