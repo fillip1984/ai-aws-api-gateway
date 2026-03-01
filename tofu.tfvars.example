@@ -1,0 +1,8 @@
+project_name = "hello-api"
+aws_region   = "us-east-1"
+workload_name = "hello-api-workload"
+
+additional_tags = {
+	Environment = "dev"
+	Owner       = "platform-team"
+}

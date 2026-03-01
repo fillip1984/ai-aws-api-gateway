@@ -1,0 +1,48 @@
+name: OpenTofu Destroy
+
+on:
+    workflow_dispatch:
+        inputs:
+            confirm_destroy:
+                description: "Type DESTROY to confirm"
+                required: true
+                type: string
+
+permissions:
+    contents: read
+
+jobs:
+    destroy:
+        if: ${{ github.event.inputs.confirm_destroy == 'DESTROY' }}
+        runs-on: ubuntu-latest
+
+        env:
+            AWS_REGION: ${{ secrets.AWS_REGION }}
+
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v4
+
+            - name: Setup OpenTofu
+              uses: opentofu/setup-opentofu@v1
+              with:
+                  tofu_version: latest
+
+            - name: Configure AWS credentials
+              uses: aws-actions/configure-aws-credentials@v4
+              with:
+                  aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+                  aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+                  aws-region: ${{ env.AWS_REGION }}
+
+            - name: OpenTofu Init
+              run: tofu init
+
+            - name: Prepare tfvars
+              run: |
+                  if [ ! -f tofu.tfvars ] && [ -f tofu.tfvars.example ]; then
+                    cp tofu.tfvars.example tofu.tfvars
+                  fi
+
+            - name: OpenTofu Destroy
+              run: tofu destroy -var-file="tofu.tfvars" -auto-approve

@@ -1,0 +1,59 @@
+name: OpenTofu Deploy
+
+on:
+    workflow_dispatch:
+    push:
+        branches:
+            - main
+        paths:
+            - "**/*.tf"
+            - "**/*.tfvars"
+            - "lambda/**"
+            - ".github/workflows/opentofu-deploy.yml"
+
+permissions:
+    contents: read
+
+jobs:
+    deploy:
+        runs-on: ubuntu-latest
+
+        env:
+            AWS_REGION: ${{ secrets.AWS_REGION }}
+
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v4
+
+            - name: Setup OpenTofu
+              uses: opentofu/setup-opentofu@v1
+              with:
+                  tofu_version: latest
+
+            - name: Configure AWS credentials
+              uses: aws-actions/configure-aws-credentials@v4
+              with:
+                  aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+                  aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+                  aws-region: ${{ env.AWS_REGION }}
+
+            - name: OpenTofu Init
+              run: tofu init
+
+            - name: Prepare tfvars
+              run: |
+                  if [ ! -f tofu.tfvars ] && [ -f tofu.tfvars.example ]; then
+                    cp tofu.tfvars.example tofu.tfvars
+                  fi
+
+            - name: OpenTofu Format Check
+              run: tofu fmt -check
+
+            - name: OpenTofu Validate
+              run: tofu validate
+
+            - name: OpenTofu Plan
+              run: tofu plan -var-file="tofu.tfvars" -out=tfplan
+
+            - name: OpenTofu Apply
+              run: tofu apply -auto-approve tfplan
