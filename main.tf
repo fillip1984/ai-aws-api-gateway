@@ -109,6 +109,13 @@ resource "aws_apigatewayv2_route" "hello_get" {
   target    = "integrations/${aws_apigatewayv2_integration.lambda_integration.id}"
 }
 
+# Define route: POST /policy-updates -> Lambda integration.
+resource "aws_apigatewayv2_route" "policy_updates_post" {
+  api_id    = aws_apigatewayv2_api.http_api.id
+  route_key = "POST /policy-updates"
+  target    = "integrations/${aws_apigatewayv2_integration.lambda_integration.id}"
+}
+
 # Use the default stage and auto-deploy route/integration updates.
 resource "aws_apigatewayv2_stage" "default" {
   api_id      = aws_apigatewayv2_api.http_api.id

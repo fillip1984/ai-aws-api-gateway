@@ -5,7 +5,12 @@ output "api_base_url" {
 
 output "hello_url" {
   description = "Invoke URL for GET /hello"
-  value       = "${aws_apigatewayv2_stage.default.invoke_url}/hello"
+  value       = "${trimsuffix(aws_apigatewayv2_stage.default.invoke_url, "/")}/hello"
+}
+
+output "policy_updates_url" {
+  description = "Invoke URL for POST /policy-updates"
+  value       = "${trimsuffix(aws_apigatewayv2_stage.default.invoke_url, "/")}/policy-updates"
 }
 
 output "lambda_name" {

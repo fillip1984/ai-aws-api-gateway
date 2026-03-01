@@ -9,6 +9,7 @@ I was learning opentofu, watched this youtube video to gain a better appreciatio
 This project provisions:
 
 - A Python Lambda function (`GET /hello` handler)
+- A `POST /policy-updates` endpoint for insurance policy update payloads (currently logs to CloudWatch)
 - An API Gateway HTTP API
 - IAM role/permissions so API Gateway can invoke Lambda
 
@@ -37,6 +38,27 @@ Expected response:
 
 ```json
 {"message":"Hello, world from Lambda!"}
+```
+
+Policy update example (`policy_updates_url` output):
+
+```bash
+curl -X POST "<policy_updates_url>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "vehicle": {
+      "make": "Toyota",
+      "model": "Camry",
+      "year": 2022,
+      "vin": "1HGCM82633A123456"
+    },
+    "driver": {
+      "first": "Jane",
+      "last": "Doe",
+      "gender": "female",
+      "address": "123 Main St, Seattle, WA 98101"
+    }
+  }'
 ```
 
 ## Customize
